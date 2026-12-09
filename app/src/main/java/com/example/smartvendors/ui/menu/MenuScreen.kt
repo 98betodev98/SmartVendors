@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+import androidx.compose.material.icons.filled.School
+
 private data class MenuOption(
     val title: String,
     val icon: ImageVector,
@@ -56,7 +58,9 @@ fun MenuScreen(
     onStatisticsClick: () -> Unit,
     onLogoutClick: () -> Unit,
     userRole: String = "USER",
-    onAdminConsultantsClick: () -> Unit = {}
+    onAdminConsultantsClick: () -> Unit = {},
+    onCapacitacionesClick: () -> Unit = {},
+    onHistorialEvaluacionesClick: () -> Unit = {}
 ) {
 
     val options = if (userRole == "ADMIN") {
@@ -102,6 +106,18 @@ fun MenuScreen(
                 Icons.Default.Groups,
                 Color(0xFFBE78CF),
                 onClientsClick
+            ),
+            MenuOption(
+                "Capacitaciones",
+                Icons.Default.School,
+                Color(0xFF275EF5),
+                onCapacitacionesClick
+            ),
+            MenuOption(
+                "Mi rendimiento",
+                Icons.Default.BarChart,
+                Color(0xFFDA9B42),
+                onHistorialEvaluacionesClick
             ),
             MenuOption(
                 "Recomendaciones",

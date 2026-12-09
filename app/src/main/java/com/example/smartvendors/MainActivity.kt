@@ -67,6 +67,15 @@ import androidx.compose.runtime.remember
 
 import com.example.smartvendors.ui.profile.PerformanceScreen
 
+import com.example.smartvendors.domain.model.Capacitacion
+import com.example.smartvendors.ui.capacitaciones.CapacitacionScreen
+import com.example.smartvendors.ui.capacitaciones.CapacitacionViewModel
+import com.example.smartvendors.ui.capacitaciones.DetalleCapacitacionScreen
+
+import com.example.smartvendors.ui.evaluacion.EvaluacionScreen
+import com.example.smartvendors.ui.evaluacion.HistorialEvaluacionesScreen
+
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +92,7 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             SmartVendorsTheme {
+                val capacitacionViewModel: CapacitacionViewModel = viewModel()
 
                 val googleSignInManager = remember {
                     GoogleSignInManager(this@MainActivity)
@@ -159,6 +169,10 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<Client?>(null)
                 }
 
+                var selectedCapacitacion by remember {
+                    mutableStateOf<Capacitacion?>(null)
+                }
+
                 BackHandler {
 
                     when (currentScreen) {
@@ -225,6 +239,22 @@ class MainActivity : ComponentActivity() {
                         "editClient" -> {
                             selectedClient = null
                             currentScreen = "clients"
+                        }
+
+                        "capacitaciones" -> {
+                            currentScreen = "menu"
+                        }
+
+                        "detalleCapacitacion" -> {
+                            currentScreen = "capacitaciones"
+                        }
+
+                        "evaluacion" -> {
+                            currentScreen = "detalleCapacitacion"
+                        }
+
+                        "historialEvaluaciones" -> {
+                            currentScreen = "menu"
                         }
 
                         else -> {
@@ -420,6 +450,12 @@ class MainActivity : ComponentActivity() {
                                 userRole = userRole ?: "USER",
                                 onAdminConsultantsClick = {
                                     currentScreen = "adminConsultants"
+                                },
+                                onCapacitacionesClick = {
+                                    currentScreen = "capacitaciones"
+                                },
+                                onHistorialEvaluacionesClick = {
+                                    currentScreen = "historialEvaluaciones"
                                 }
                             )
                         }
@@ -544,6 +580,53 @@ class MainActivity : ComponentActivity() {
 
                         "statistics" -> {
                             SalesStatisticsScreen(
+                                onBack = {
+                                    currentScreen = "menu"
+                                }
+                            )
+                        }
+
+                        "capacitaciones" -> {
+                            CapacitacionScreen(
+                                viewModel = capacitacionViewModel,
+                                onBack = {
+                                    currentScreen = "menu"
+                                },
+                                onCapacitacionClick = { capacitacion ->
+                                    selectedCapacitacion = capacitacion
+                                    currentScreen = "detalleCapacitacion"
+                                }
+                            )
+                        }
+
+                        "detalleCapacitacion" -> {
+                            selectedCapacitacion?.let { capacitacion ->
+                                DetalleCapacitacionScreen(
+                                    capacitacion = capacitacion,
+                                    viewModel = capacitacionViewModel,
+                                    onBack = {
+                                        currentScreen = "capacitaciones"
+                                    },
+                                    onEvaluationClick = {
+                                        currentScreen = "evaluacion"
+                                    }
+                                )
+                            }
+                        }
+
+                        "evaluacion" -> {
+                            selectedCapacitacion?.let { capacitacion ->
+                                EvaluacionScreen(
+                                    capacitacion = capacitacion,
+                                    onBack = {
+                                        currentScreen = "detalleCapacitacion"
+                                    }
+                                )
+                            }
+                        }
+
+                        "historialEvaluaciones" -> {
+                            HistorialEvaluacionesScreen(
                                 onBack = {
                                     currentScreen = "menu"
                                 }
