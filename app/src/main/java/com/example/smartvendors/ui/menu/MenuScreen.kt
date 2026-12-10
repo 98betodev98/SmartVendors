@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -60,7 +61,8 @@ fun MenuScreen(
     userRole: String = "USER",
     onAdminConsultantsClick: () -> Unit = {},
     onCapacitacionesClick: () -> Unit = {},
-    onHistorialEvaluacionesClick: () -> Unit = {}
+    onHistorialEvaluacionesClick: () -> Unit = {},
+    onInventarioClick: () -> Unit = {}
 ) {
 
     val options = if (userRole == "ADMIN") {
@@ -112,6 +114,12 @@ fun MenuScreen(
                 Icons.Default.School,
                 Color(0xFF275EF5),
                 onCapacitacionesClick
+            ),
+            MenuOption(
+                "Inventario",
+                Icons.Default.Inventory2,
+                Color(0xFF269B83),
+                onInventarioClick
             ),
             MenuOption(
                 "Mi rendimiento",

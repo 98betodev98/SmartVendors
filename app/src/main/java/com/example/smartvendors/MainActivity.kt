@@ -74,6 +74,7 @@ import com.example.smartvendors.ui.capacitaciones.DetalleCapacitacionScreen
 
 import com.example.smartvendors.ui.evaluacion.EvaluacionScreen
 import com.example.smartvendors.ui.evaluacion.HistorialEvaluacionesScreen
+import com.example.smartvendors.ui.inventario.InventarioScreen
 
 
 class MainActivity : ComponentActivity() {
@@ -254,6 +255,10 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "historialEvaluaciones" -> {
+                            currentScreen = "menu"
+                        }
+
+                        "inventario" -> {
                             currentScreen = "menu"
                         }
 
@@ -456,6 +461,9 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onHistorialEvaluacionesClick = {
                                     currentScreen = "historialEvaluaciones"
+                                },
+                                onInventarioClick = {
+                                    currentScreen = "inventario"
                                 }
                             )
                         }
@@ -627,6 +635,14 @@ class MainActivity : ComponentActivity() {
 
                         "historialEvaluaciones" -> {
                             HistorialEvaluacionesScreen(
+                                onBack = {
+                                    currentScreen = "menu"
+                                }
+                            )
+                        }
+
+                        "inventario" -> {
+                            InventarioScreen(
                                 onBack = {
                                     currentScreen = "menu"
                                 }
