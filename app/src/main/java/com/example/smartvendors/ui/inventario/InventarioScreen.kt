@@ -27,6 +27,25 @@ fun InventarioScreen(
     var busqueda by remember { mutableStateOf("") }
     var filtro by remember { mutableStateOf("Todos") }
 
+    var productoSeleccionado by remember {
+        mutableStateOf<com.example.smartvendors.domain.model.Product?>(null)
+    }
+
+    var nuevoStock by remember {
+        mutableStateOf("")
+    }
+
+    val isUpdatingStock by viewModel.isUpdatingStock.collectAsStateWithLifecycle()
+    val stockMessage by viewModel.stockMessage.collectAsStateWithLifecycle()
+
+    val stockUpdateSuccess by viewModel.stockUpdateSuccess.collectAsStateWithLifecycle()
+
+    LaunchedEffect(stockUpdateSuccess) {
+        if (stockUpdateSuccess) {
+            productoSeleccionado = null
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.loadProducts()
     }
@@ -50,6 +69,77 @@ fun InventarioScreen(
     val totalProductos = products.size
     val stockBajo = products.count { it.stock in 1..10 }
     val sinStock = products.count { it.stock <= 0 }
+
+
+    productoSeleccionado?.let { producto ->
+
+        AlertDialog(
+            onDismissRequest = {
+                if (!isUpdatingStock) {
+                    productoSeleccionado = null
+                }
+            },
+            title = {
+                Text("Actualizar inventario")
+            },
+            text = {
+                Column {
+                    Text(producto.title)
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = nuevoStock,
+                        onValueChange = { valor ->
+                            if (valor.all { it.isDigit() }) {
+                                nuevoStock = valor
+                            }
+                        },
+                        label = {
+                            Text("Nueva cantidad de stock")
+                        },
+                        singleLine = true
+                    )
+
+                    Text("Stock actual: ${producto.stock}")
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = nuevoStock.isNotBlank() &&
+                            nuevoStock.toIntOrNull() != null &&
+                            !isUpdatingStock,
+                    onClick = {
+                        viewModel.updateProductStock(
+                            producto.id,
+                            nuevoStock.toInt()
+                        )
+                    }
+                ) {
+                    if (isUpdatingStock) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.height(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Guardar")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isUpdatingStock,
+                    onClick = {
+                        productoSeleccionado = null
+                    }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+
+
 
     Scaffold(
         topBar = {
@@ -230,6 +320,19 @@ fun InventarioScreen(
                                                     MaterialTheme.colorScheme.primary
                                             }
                                         )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    Button(
+                                        onClick = {
+                                            productoSeleccionado = producto
+                                            nuevoStock = producto.stock.toString()
+                                            viewModel.clearStockMessage()
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Actualizar stock")
                                     }
                                 }
                             }

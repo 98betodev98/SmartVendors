@@ -272,7 +272,7 @@ fun SalesStatisticsScreen(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Volver al perfil")
+            Text("Volver al menú")
         }
     }
 }

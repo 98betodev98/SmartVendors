@@ -1,3 +1,4 @@
+
 package com.example.smartvendors.ui.menu
 
 import androidx.compose.foundation.clickable
@@ -15,23 +16,24 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Recommend
-import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Recommend
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,8 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
-import androidx.compose.material.icons.filled.School
 
 private data class MenuOption(
     val title: String,
@@ -62,18 +62,16 @@ fun MenuScreen(
     onAdminConsultantsClick: () -> Unit = {},
     onCapacitacionesClick: () -> Unit = {},
     onHistorialEvaluacionesClick: () -> Unit = {},
-    onInventarioClick: () -> Unit = {}
+    onInventarioClick: () -> Unit = {},
+    onCambiosDevolucionesClick: () -> Unit = {},
+    onMisSolicitudesClick: () -> Unit = {}
 ) {
+
+    // OPCIONES DEL MENÚ SEGÚN EL ROL
 
     val options = if (userRole == "ADMIN") {
 
         listOf(
-            MenuOption(
-                "Perfil",
-                Icons.Default.Person,
-                Color(0xFF80418C),
-                onProfileClick
-            ),
             MenuOption(
                 "Gestión consultoras",
                 Icons.Default.AdminPanelSettings,
@@ -91,24 +89,6 @@ fun MenuScreen(
     } else {
 
         listOf(
-            MenuOption(
-                "Perfil",
-                Icons.Default.Person,
-                Color(0xFF80418C),
-                onProfileClick
-            ),
-            MenuOption(
-                "Catálogo",
-                Icons.Default.ShoppingBag,
-                Color(0xFF62C79A),
-                onCatalogClick
-            ),
-            MenuOption(
-                "Clientes",
-                Icons.Default.Groups,
-                Color(0xFFBE78CF),
-                onClientsClick
-            ),
             MenuOption(
                 "Capacitaciones",
                 Icons.Default.School,
@@ -144,6 +124,18 @@ fun MenuScreen(
                 Icons.Default.BarChart,
                 Color(0xFF69B5E2),
                 onStatisticsClick
+            ),
+            MenuOption(
+                "Cambios y devoluciones",
+                Icons.AutoMirrored.Filled.AssignmentReturn,
+                Color(0xFF269B83),
+                onCambiosDevolucionesClick
+            ),
+            MenuOption(
+                "Mis solicitudes",
+                Icons.Default.History,
+                Color(0xFF269B83),
+                onMisSolicitudesClick
             )
         )
     }
@@ -152,6 +144,7 @@ fun MenuScreen(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             Button(
                 onClick = onLogoutClick,
@@ -166,6 +159,7 @@ fun MenuScreen(
                 ),
                 contentPadding = PaddingValues(16.dp)
             ) {
+
                 Icon(
                     imageVector = Icons.Default.Logout,
                     contentDescription = null
@@ -177,6 +171,7 @@ fun MenuScreen(
                 )
             }
         }
+
     ) { innerPadding ->
 
         Column(
@@ -184,9 +179,7 @@ fun MenuScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(
-                    horizontal = 20.dp,
-                    vertical = 16.dp
-                ),
+                    horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
@@ -208,6 +201,19 @@ fun MenuScreen(
                     top = 8.dp,
                     bottom = 24.dp
                 )
+            )
+
+            Text(
+                text = if (userRole == "ADMIN") {
+                    "Administración del sistema"
+                } else {
+                    "Otras funcionalidades"
+                },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
             )
 
             LazyVerticalGrid(

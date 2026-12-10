@@ -71,6 +71,7 @@ import java.io.File
 fun CatalogScreen(
     onBack: () -> Unit,
     onCartClick: () -> Unit,
+    onAnalyzeProduct: (Product) -> Unit,
     cartViewModel: CartViewModel = viewModel(),
     viewModel: CatalogViewModel = viewModel()
 ) {
@@ -293,6 +294,9 @@ fun CatalogScreen(
                                 ProductCard(
                                     product = product,
                                     imageLoader = imageLoader,
+                                    onAnalyzeProduct = {
+                                        onAnalyzeProduct(product)
+                                    },
                                     onAddToCart = {
                                         cartViewModel.addProduct(
                                             CartItem(
@@ -338,8 +342,9 @@ fun CatalogScreen(
 private fun ProductCard(
     product: Product,
     imageLoader: ImageLoader,
+    onAnalyzeProduct: () -> Unit,
     onAddToCart: () -> Unit
-) {
+){
     val context = LocalContext.current
 
     val localImage = File(
@@ -420,6 +425,15 @@ private fun ProductCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Agregar al carrito")
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = onAnalyzeProduct,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("✨ Analizar producto con IA")
             }
         }
     }

@@ -30,6 +30,8 @@ class OrderRepository {
                 "total" to order.total,
                 "fecha" to order.fecha,
                 "estado" to order.estado,
+                "latitud" to order.latitud,
+                "longitud" to order.longitud,
                 "items" to order.items.map { item ->
                     hashMapOf(
                         "productId" to item.productId,
@@ -95,7 +97,9 @@ class OrderRepository {
                         total = document.getDouble("total") ?: 0.0,
                         fecha = document.getLong("fecha")
                             ?: System.currentTimeMillis(),
-                        estado = document.getString("estado") ?: "Pendiente"
+                        estado = document.getString("estado") ?: "Pendiente",
+                        latitud = document.getDouble("latitud"),
+                        longitud = document.getDouble("longitud")
                     )
                 } catch (e: Exception) {
                     null

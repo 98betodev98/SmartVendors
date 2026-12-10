@@ -27,6 +27,8 @@ class OrderViewModel : ViewModel() {
     fun confirmOrder(
         items: List<com.example.smartvendors.domain.model.CartItem>,
         total: Double,
+        latitude: Double? = null,
+        longitude: Double? = null,
         onSuccess: () -> Unit
     ) {
         if (_isSaving.value) return
@@ -53,7 +55,9 @@ class OrderViewModel : ViewModel() {
                 items = items,
                 total = total,
                 fecha = System.currentTimeMillis(),
-                estado = "Pendiente"
+                estado = "Pendiente",
+                latitud = latitude,
+                longitud = longitude
             )
 
             repository.saveOrder(order)

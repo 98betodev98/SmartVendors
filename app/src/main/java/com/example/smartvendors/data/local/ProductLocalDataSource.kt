@@ -22,4 +22,8 @@ class ProductLocalDataSource(
     suspend fun clearProducts() {
         productDao.deleteAllProducts()
     }
+
+    suspend fun updateStock(productId: Int, newStock: Int) {
+        productDao.updateStock(productId, newStock)
+    }
 }

@@ -23,6 +23,7 @@ class ProductRepository(context: Context) {
             .productDao()
     )
 
+
     suspend fun getProducts(): Result<List<Product>> {
 
         val onlineProducts = try {
@@ -32,32 +33,43 @@ class ProductRepository(context: Context) {
         }
 
         if (onlineProducts != null) {
-
-            // Guardar información de productos en Room
             try {
+                val cachedProducts = localDataSource.getProducts()
+                val cachedStock = cachedProducts.associate {
+                    it.id to it.stock
+                }
+
+                val productsWithLocalStock = onlineProducts.map { product ->
+                    val localStock = cachedStock[product.id]
+
+                    if (localStock != null) {
+                        product.copy(stock = localStock)
+                    } else {
+                        product
+                    }
+                }
+
                 localDataSource.saveProducts(
-                    onlineProducts.mapIndexed { index, product ->
+                    productsWithLocalStock.mapIndexed { index, product ->
                         product.toEntity(index)
                     }
                 )
+
+                cacheProductImages(productsWithLocalStock)
+
+                return Result.success(productsWithLocalStock)
+
             } catch (e: Exception) {
                 e.printStackTrace()
+                return Result.success(onlineProducts)
             }
-
-            // Guardar imágenes en archivos locales
-            cacheProductImages(onlineProducts)
-
-            return Result.success(onlineProducts)
         }
 
-        // Recuperar productos desde Room si no hay internet
         return try {
             val cachedProducts = localDataSource.getProducts()
 
             if (cachedProducts.isNotEmpty()) {
-                Result.success(
-                    cachedProducts.map { it.toDomain() }
-                )
+                Result.success(cachedProducts.map { it.toDomain() })
             } else {
                 Result.failure(
                     Exception("No hay conexión ni productos guardados.")
@@ -68,6 +80,7 @@ class ProductRepository(context: Context) {
             Result.failure(e)
         }
     }
+
 
     private suspend fun cacheProductImages(products: List<Product>) {
         withContext(Dispatchers.IO) {
@@ -116,6 +129,23 @@ class ProductRepository(context: Context) {
                     e.printStackTrace()
                 }
             }
+        }
+    }
+
+    suspend fun updateProductStock(
+        productId: Int,
+        newStock: Int
+    ): Result<Unit> {
+        return try {
+            require(newStock >= 0) {
+                "El stock no puede ser negativo."
+            }
+
+            localDataSource.updateStock(productId, newStock)
+
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

@@ -1,11 +1,12 @@
+
 package com.example.smartvendors.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.smartvendors.data.local.entity.ProductEntity
 import androidx.room.Transaction
+import com.example.smartvendors.data.local.entity.ProductEntity
 
 @Dao
 interface ProductDao {
@@ -21,6 +22,10 @@ interface ProductDao {
 
     @Query("SELECT COUNT(*) FROM productos")
     suspend fun getProductCount(): Int
+
+    // HU20: Actualizar únicamente el stock
+    @Query("UPDATE productos SET stock = :newStock WHERE id = :productId")
+    suspend fun updateStock(productId: Int, newStock: Int)
 
     @Transaction
     suspend fun replaceAllProducts(products: List<ProductEntity>) {

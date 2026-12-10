@@ -44,10 +44,16 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(platform(libs.firebase.bom))
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.ui)
     implementation(libs.firebase.firestore)
 
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+    implementation("com.google.android.gms:play-services-location:21.4.0")
     implementation(libs.coil.compose)
 
     implementation("com.google.firebase:firebase-ai")

@@ -33,6 +33,15 @@ class CatalogViewModel(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
+    private val _isUpdatingStock = MutableStateFlow(false)
+    val isUpdatingStock: StateFlow<Boolean> = _isUpdatingStock
+
+    private val _stockMessage = MutableStateFlow<String?>(null)
+    val stockMessage: StateFlow<String?> = _stockMessage
+
+    private val _stockUpdateSuccess = MutableStateFlow(false)
+    val stockUpdateSuccess: StateFlow<Boolean> = _stockUpdateSuccess
+
     fun loadProducts() {
 
         viewModelScope.launch {
@@ -86,6 +95,40 @@ class CatalogViewModel(
 
             matchesSearch && matchesCategory
         }
+    }
+
+    fun updateProductStock(productId: Int, newStock: Int) {
+        _stockUpdateSuccess.value = false
+        if (newStock < 0 || _isUpdatingStock.value) return
+
+        viewModelScope.launch {
+            _isUpdatingStock.value = true
+            _stockMessage.value = null
+
+            val result = repository.updateProductStock(productId, newStock)
+
+            result.onSuccess {
+                _allProducts.value = _allProducts.value.map { product ->
+                    if (product.id == productId) {
+                        product.copy(stock = newStock)
+                    } else {
+                        product
+                    }
+                }
+                _stockUpdateSuccess.value = true
+                applyFilters()
+                _stockMessage.value = "Stock actualizado correctamente."
+            }.onFailure { exception ->
+                _stockMessage.value =
+                    exception.message ?: "No se pudo actualizar el stock."
+            }
+
+            _isUpdatingStock.value = false
+        }
+    }
+
+    fun clearStockMessage() {
+        _stockMessage.value = null
     }
 
     fun clearError() {
